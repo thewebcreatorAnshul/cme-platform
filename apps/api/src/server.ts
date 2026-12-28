@@ -3,7 +3,9 @@ import { config } from './config.js';
 import { connectDatabase, closeDatabase } from './models.js';
 try {
   connectDatabase(config.SQLITE_PATH);
-  const server = app.listen(config.PORT, () => console.info(`CME API listening on ${config.PORT}`));
+  const server = app.listen(config.PORT, '0.0.0.0', () =>
+    console.info(`CME API listening on 0.0.0.0:${config.PORT}`),
+  );
   const stop = () =>
     server.close(() => {
       closeDatabase();

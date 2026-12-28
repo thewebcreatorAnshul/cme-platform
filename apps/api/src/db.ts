@@ -127,7 +127,9 @@ ALTER TABLE attendance ADD COLUMN excuse TEXT;
   },
 ];
 
-export function connectDatabase(path: string = process.env.SQLITE_PATH || 'data/cme.sqlite') {
+export function connectDatabase(
+  path: string = process.env.SQLITE_PATH || process.env.DATABASE_PATH || 'data/cme.sqlite',
+) {
   if (connection?.open) throw new Error('Database is already open');
   const target = path === ':memory:' ? path : resolve(root, path);
   if (target !== ':memory:') mkdirSync(dirname(target), { recursive: true });

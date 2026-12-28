@@ -11,7 +11,10 @@ import { z } from 'zod';
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
-  SQLITE_PATH: z.string().trim().min(1).default('data/cme.sqlite'),
+  SQLITE_PATH: z.preprocess(
+    (value) => (value === undefined || value === '' ? process.env.DATABASE_PATH : value),
+    z.string().trim().min(1).default('data/cme.sqlite'),
+  ),
   JWT_SECRET: z
     .string()
     .min(32, 'Set a random secret of at least 32 characters')
@@ -19,7 +22,12 @@ const schema = z.object({
       (value) => value.trim().length >= 32,
       'Secret must contain at least 32 non-padding characters',
     ),
-  WEB_ORIGIN: z.string().url().default('http://127.0.0.1:5173'),
+  WEB_ORIGIN: z
+    .string()
+    .trim()
+    .url()
+    .default('http://127.0.0.1:5173')
+    .transform((value) => value.replace(/\/+$/, '')),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
